@@ -23,8 +23,10 @@ STATUS_UNAUTHORIZED = 401
 def user_info():
     access_token = request.cookies.get("access_token")
     if access_token is None:
-        return Response(f"<p>Not logged in. </p><a href=\"{SERVER_URL}/login\">Log in</a>",
-                        STATUS_UNAUTHORIZED)
+        page = render_template("unauthorized.html",
+                               server_url=f"{SERVER_URL}/login")
+
+        return Response(page, STATUS_UNAUTHORIZED)
 
     claims = decode_jwt(access_token)
     name = claims["name"]
