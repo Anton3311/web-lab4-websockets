@@ -3,6 +3,10 @@ import asyncio
 import json
 from websockets.asyncio.server import serve, broadcast
 from websockets.asyncio.client import connect
+from websockets.http11 import Response
+from websockets.datastructures import Headers
+from urllib.parse import urlparse, parse_qs
+from auth import decode_jwt, STATUS_UNAUTHORIZED
 
 
 CURRENCY_NAMES = ["btc"]
@@ -36,13 +40,30 @@ async def stream(binance_client, server):
         broadcast(ACTIVE_CONNECTIONS, message)
 
 
+async def process_request(connection, request):
+    parsed_url = urlparse(request.path)
+    access_token = parse_qs(parsed_url.query).get("access_token")
+
+    if access_token is None:
+        print("Access toke not provided")
+        return Response(STATUS_UNAUTHORIZED, "Access token not provided", Headers())
+
+    try:
+        decode_jwt(access_token[0])
+        return None
+    except Exception:
+        print("Invalid access token")
+        return Response(STATUS_UNAUTHORIZED, "Invalid access token", Headers())
+
+
 async def run_streaming_server(binance_client):
     ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLSv1_2)
     ssl_context.load_cert_chain("server/cert.pem", "server/key.pem")
 
     async with serve(handler,
                      "localhost",
-                     7443) as server:
+                     7443,
+                     process_request=process_request) as server:
 
         print("waiting")
 

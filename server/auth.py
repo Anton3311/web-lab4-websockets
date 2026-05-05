@@ -2,6 +2,8 @@ import jwt
 import requests
 
 
+STATUS_UNAUTHORIZED = 401
+
 OPEN_ID_ENDPOINT = "https://localhost:10443"
 CLIENT_ID = "f29823f947eb46c5262f"
 CLIENT_SECRET = "b2ac641670d412ea72d4be4611b6c5af84325f8e"

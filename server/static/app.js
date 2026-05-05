@@ -3,7 +3,15 @@ const WEB_SOCKET_URL = "ws://localhost:7443"
 function subscribe() {
 	console.log("trying to connect or something");
 
-    let sock = new WebSocket(WEB_SOCKET_URL);
+	let access_token_cookie = document.cookie.split(";").find((v) => v.trim().startsWith("access_token="))
+	if (access_token_cookie === undefined) {
+		console.log("No access token")
+		return;
+	}
+
+	let access_token = access_token_cookie.replace("access_token=", "").trim()
+
+    let sock = new WebSocket(`${WEB_SOCKET_URL}/ws?access_token=${access_token}`);
 
     sock.onopen = function(e) {
         console.log("connected i guess");

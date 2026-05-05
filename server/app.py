@@ -1,7 +1,7 @@
 import ssl
 import requests
 from flask import Flask, redirect, request, Response, render_template
-from auth import OPEN_ID_ENDPOINT, CLIENT_ID, CLIENT_SECRET, decode_jwt
+from auth import OPEN_ID_ENDPOINT, CLIENT_ID, CLIENT_SECRET, STATUS_UNAUTHORIZED, decode_jwt
 
 
 app = Flask(__name__)
@@ -15,8 +15,6 @@ SERVER_URL = f"https://{SERVER_ADDR}:{SERVER_PORT}"
 
 LOGIN_CALLBACK_ENDPOINT_NAME = "/login_callback"
 LOGIN_CALLBACK_URL = f"{SERVER_URL}{LOGIN_CALLBACK_ENDPOINT_NAME}"
-
-STATUS_UNAUTHORIZED = 401
 
 
 @app.route("/user-info")
