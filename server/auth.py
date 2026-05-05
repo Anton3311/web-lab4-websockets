@@ -37,4 +37,4 @@ def decode_jwt(token):
 
         return decoded
     except Exception as e:
-        raise Exception("Failed to retrieve jwk public keys", e)
+        raise Exception("Failed to retrieve jwt public keys", e)
