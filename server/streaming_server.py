@@ -73,7 +73,7 @@ async def process_request(connection, request):
 
 
 async def run_streaming_server(binance_client):
-    ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLSv1_2)
+    ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ssl_context.load_cert_chain("server/cert.pem", "server/key.pem")
 
     async with serve(handler,
