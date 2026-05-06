@@ -1,6 +1,7 @@
 import ssl
 import asyncio
 import json
+import random
 from websockets.asyncio.server import serve, broadcast
 from websockets.asyncio.client import connect
 from websockets.http11 import Response
@@ -9,14 +10,15 @@ from urllib.parse import urlparse, parse_qs
 from auth import decode_jwt, STATUS_UNAUTHORIZED
 
 
-CURRENCY_NAMES = ["btc"]
-BINANCE_STREM_API_URL = "wss://stream.binance.com:9443/ws"
+CURRENCY_NAMES = ["btc", "eth", "bnb", "sol", "xrp", "ada",
+                  "trx"]
+BINANCE_STREAM_API_URL = "wss://stream.binance.com:9443/ws"
 
 ACTIVE_CONNECTIONS = []
 
 
 def currency_name_to_stream_name(currency: str) -> str:
-    return f"{currency}usdt@referencePrice"
+    return f"{currency}usdc@referencePrice"
 
 
 async def handler(websocket):
@@ -73,11 +75,14 @@ async def run_streaming_server(binance_client):
 
 
 async def run_client():
-    async with connect(BINANCE_STREM_API_URL) as binance_client:
+    async with connect(BINANCE_STREAM_API_URL) as binance_client:
         print("connected to binance")
 
-        print("selecting currencies")
-        selected_currencies = CURRENCY_NAMES
+        k = 5
+
+        print(f"selecting {k} currencies")
+        selected_currencies = random.sample(CURRENCY_NAMES, k)
+        print(f"selected: {selected_currencies}")
         stream_names = map(currency_name_to_stream_name, selected_currencies)
 
         print("subscribing")
@@ -88,7 +93,6 @@ async def run_client():
                 "id": index,
             }))
 
-        stop = asyncio.get_running_loop().create_future()
         await run_streaming_server(binance_client)
 
 
