@@ -1,0 +1,6 @@
+package lab4;
+
+message CoinPrice {
+  required string coinName = 1;
+  required float price = 2;
+}

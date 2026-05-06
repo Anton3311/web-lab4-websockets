@@ -8,6 +8,7 @@ from websockets.http11 import Response
 from websockets.datastructures import Headers
 from urllib.parse import urlparse, parse_qs
 from auth import decode_jwt, STATUS_UNAUTHORIZED
+import events.coin_price_pb2
 
 
 CURRENCY_NAMES = ["btc", "eth", "bnb", "sol", "xrp", "ada",
@@ -39,7 +40,20 @@ async def stream(binance_client, server):
         message = await binance_client.recv()
         print(f"got message - {message}")
 
-        broadcast(ACTIVE_CONNECTIONS, message)
+        event = json.loads(message)
+        event_type = event.get("e")
+
+        try:
+            if event_type == "referencePrice":
+                coin_price = events.coin_price_pb2.CoinPrice()
+                coin_price.coinName = event["s"]
+                coin_price.price = float(event["r"])
+
+                # why a method for binary serialization is called `SerializeToString` huh?
+                serialized_message = coin_price.SerializeToString()
+                broadcast(ACTIVE_CONNECTIONS, serialized_message)
+        except Exception as e:
+            print(e)
 
 
 async def process_request(connection, request):

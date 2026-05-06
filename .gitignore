@@ -1,3 +1,7 @@
 *.pcapng
 casdoor
 */__pycache__
+server/events
+server/static/events
+node_modules
+server/static/bundle.js

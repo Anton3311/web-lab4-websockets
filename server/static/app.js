@@ -1,3 +1,7 @@
+require("./events/coin_price_pb.js")
+
+const CoinPrice = proto.lab4.CoinPrice;
+
 const WEB_SOCKET_URL = "ws://localhost:7443"
 
 let logPerCurrency = {}
@@ -15,29 +19,28 @@ function subscribe() {
 	let access_token = access_token_cookie.replace("access_token=", "").trim()
 
     let sock = new WebSocket(`${WEB_SOCKET_URL}/ws?access_token=${access_token}`);
+	sock.binaryType = "arraybuffer"
 
     sock.onopen = function(e) {
         console.log("connected i guess");
-
-		sock.send("fuck")
     };
 
     sock.onmessage = function(e) {
 		try {
-			let parsedJson = JSON.parse(e.data)
-			let currency = parsedJson.s
-			let price = parsedJson.r;
+			let coinPrice = CoinPrice.deserializeBinary(e.data)
+			let coinName = coinPrice.getCoinname()
+			let price = coinPrice.getPrice()
 
-			let log = logPerCurrency[currency]
+			let log = logPerCurrency[coinName]
 			if (log === undefined) {
 				log = document.createElement("p")
-				logPerCurrency[currency] = log;
+				logPerCurrency[coinName] = log;
 				logs.appendChild(log)
 			}
 
-			log.innerHTML = `<p>${currency} - ${price}</p>`
-		} catch {
-			console.log("failed to parse message")
+			log.innerHTML = `<p>${coinName} - ${price}</p>`
+		} catch (e) {
+			console.log(`failed to parse message: ${e}`)
 		}
     };
 
@@ -46,7 +49,7 @@ function subscribe() {
     };
 
     sock.onclose = function() {
-        console.log("closed:", e);
+        console.log("closed");
     };
 }
 
