@@ -7,7 +7,6 @@ const WEB_SOCKET_URL = "ws://localhost:7443"
 let logPerCurrency = {}
 
 function subscribe() {
-	console.log("trying to connect or something");
 	let logs = document.getElementById("logs")
 
 	let access_token_cookie = document.cookie.split(";").find((v) => v.trim().startsWith("access_token="))
@@ -22,7 +21,7 @@ function subscribe() {
 	sock.binaryType = "arraybuffer"
 
     sock.onopen = function(e) {
-        console.log("connected i guess");
+        console.log("connected");
     };
 
     sock.onmessage = function(e) {
