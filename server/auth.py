@@ -1,4 +1,5 @@
 import jwt
+import os
 import requests
 
 
@@ -11,12 +12,14 @@ CLIENT_SECRET = "b2ac641670d412ea72d4be4611b6c5af84325f8e"
 
 def decode_jwt(token):
     try:
-        casdoor_config = requests.get(f"{OPEN_ID_ENDPOINT}/.well-known/openid-configuration").json()
+        root_ca = os.environ.get("ROOT_CA")
+        casdoor_config = requests.get(f"{OPEN_ID_ENDPOINT}/.well-known/openid-configuration",
+                                      verify=root_ca).json()
 
         # casdoor returns urls with http not https,
         # even if it is configured to use https
         jwks_uri = casdoor_config["jwks_uri"].replace("http", "https")
-        jwks = requests.get(jwks_uri).json()
+        jwks = requests.get(jwks_uri, verify=root_ca).json()
 
         header = jwt.get_unverified_header(token)
 

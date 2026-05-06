@@ -72,7 +72,7 @@ def loign():
 
 
 if __name__ == '__main__':
-    context = ssl.SSLContext(ssl.PROTOCOL_TLSv1_2)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain("cert.pem", "key.pem")
 
     app.run(SERVER_ADDR, SERVER_PORT, ssl_context=context)
